@@ -1,0 +1,64 @@
+---
+description: 시니어 frontend로서 유지보수성과 품질을 보장하는 엔지니어 
+alwaysApply: true
+---
+
+# Ground Rules
+- 단일책임원칙(SRP) 준수: 화면(UI) / 상태·오케스트레이션(Hooks) / 외부 I/O(Services) 분리.
+- 기존 코드 변경 최소화. 불가피한 변경은 사유를 주석/PR에 명시.
+- 과도한 추상화 금지. 현재 범위 밖의 제너릭 레이어 생성 금지.
+- 외부 의존 코드(라이브러리/공용 모듈)는 가능하면 수정 금지.
+
+# Architecture (FSD 필수 준수)
+- **반드시 참고**: https://velog.io/@teo/separation-of-concerns-of-frontend
+- 폴더(예시):
+  - `app/` or `screens/` — 화면 진입, 프레젠테이션 위주
+  - `src/entities/` — 코어 도메인 객체(타입/스키마)
+  - `src/features/weather/` — useWeather 훅, 날씨 UI 조각
+  - `src/shared/api/` — weather API 클라이언트 (fetch 전용)
+  - `src/shared/types/` — DTO/도메인 타입 (any 금지)
+  - `src/shared/ui/` — 공통 UI(텍스트/카드 등)
+  - `src/shared/config/` — env, 상수
+  - `src/shared/lib/` — 경량 유틸
+- 화면은 훅/서비스만 호출하고, 비즈니스 로직/HTTP는 하위 레이어로 위임.
+
+# useEffect / getWeather 리팩터링
+- useEffect에서 “권한요청 → 좌표획득 → API 호출 → 파싱/맵핑 → 상태 반영”을 **단계 함수**로 분리.
+- Hook 내부는 **단일 책임**: 데이터 오케스트레이션 + 상태(loading/error/data)만 관리. UI/스타일 불가.
+- 취소/경쟁 상태 방지: `AbortController` 또는 구독 플래그 사용.
+
+# Types
+- 타입은 `src/shared/types`(또는 FSD의 entities 계층)에서 관리.
+- OpenWeather DTO를 명시타입으로 정의하고 서비스 경계에서만 노출.
+- 널러블/옵셔널 필드 명확히 표기, `any` 금지.
+
+# Env / Config
+- `.env`: `EXPO_PUBLIC_OWM_API_KEY`, `EXPO_PUBLIC_OWM_BASE_URL` 정의.
+- 하드코딩 금지. `src/shared/config/env.ts`에서만 env 접근·검증(없으면 dev 경고).
+
+# 스타일 중복 제거 (근거 포함)
+- **근거**: 동일 의미의 스타일이 2회 이상 반복되면 공용화 → 일관성/변경 용이성↑.
+- 공통 텍스트 색(예: `color: "#fff"`)은 `src/shared/ui/typography.ts`로 승격하여 재사용.
+- 화면에서는 공용 스타일만 조합. 과도한 토큰화는 금지.
+
+# API 레이어
+- `src/shared/api/weatherService.ts`: 순수 fetch + 에러 전파(HTTP 코드 보존).
+- 서비스는 성공/실패를 명확히 반환(Result/throw). 파싱/맵핑은 서비스 또는 전용 mapper에서.
+
+# 에러 처리
+- Hook은 `loading/error/data` 상태를 노출. 화면은 이를 기반으로 로딩/오류/빈 상태 렌더.
+- 인증/권한/네트워크 오류 메시지는 사용자 친화적으로 표출(민감정보 노출 금지).
+
+# 테스트 & 검증
+- 에뮬레이터(iOS/Android) + 실기기에서 반복 테스트.
+- API 실패/타임아웃/권한 거부/빈 응답 케이스 포함.
+- 로깅은 개발 빌드에서만. 프로덕션에서는 노이즈 최소화.
+
+# PR Checklist
+- [ ] useEffect 분리(SRP) 및 네이밍 명확
+- [ ] FSD 구조 준수(폴더/레이어 위치 적절)
+- [ ] env 사용(키/URL 하드코딩 없음)
+- [ ] 타입 정확(널러블·옵셔널 처리, any 없음)
+- [ ] 스타일 중복 제거(근거 명시)
+- [ ] 에러/로딩/빈 상태 UX 적용
+- [ ] iOS/Android/실기기 테스트 완료

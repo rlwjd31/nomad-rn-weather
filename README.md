@@ -1,50 +1,43 @@
-# Welcome to your Expo app 👋
+# RN에서 다른 점
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+- `div`는 `View`이며 기본적으로 `flex-col인 flex container`가 기본 값이다.
+- 모든 텍스트는 `Text`에 들어가야 함
+- 대부분의 style은 사용이 가능하지만, `border`와 같이 웹에서 사용하던 것들 중 일부는 안되는 것들이 있다. => `border: '1px dashed green'`
+- react native에서 flex styling[[🔗Link](https://reactnative.dev/docs/flexbox)]
+  RN에서도 웹과 같이 동일하게 flex를 사용할 수 있지만 예외가 있다. flexDirection은 `row -> column`, alignContent는 `stretch -> flex-start`, flexShrink는 `1 -> 0`이 기본값으로 설정되어 있으며 flex 매개변수는 `단일 숫자만 지원`한다.
+- 넓이와 높이에 기반하여 만들지 않는다. 만약 넓이, 높이 200은 스크린 사이즈에 따라서 매우 다르게 보이기 때문에 `반응형 디자인`과점에서 수 많은 스크린 사이즈에 따라 동일하게 보여할 필요가 있다. `아이콘 & 아바타`는 width, height를 사용할 수 있지만, `layout에서는 지정값으로 하지 않는다.` 따라서 `flex size`를 주어 해결한다. 즉, `비율`로 layout을 구성한다.
+  ```javascript
+  // AS-IS
+  import { View } from "react-native";
 
-## Get started
+  export default function Index() {
+    return (
+      <View style={{ backgroundColor: "lightgreen" }}>
+        <View
+          style={{ height: 200, width: 200, backgroundColor: "tomato" }}
+        ></View>
+        <View style={{ height: 200, width: 200, backgroundColor: "teal" }}></View>
+        <View
+          style={{ height: 200, width: 200, backgroundColor: "orange" }}
+        ></View>
+      </View>
+    );
+  }
 
-1. Install dependencies
+  // TO-BE
+  import { View } from "react-native";
 
-   ```bash
-   npm install
-   ```
+  export default function Index() {
+    return (
+      <View style={{ flex: 1, backgroundColor: "lightgreen" }}>
+        <View style={{ flex: 1, backgroundColor: "tomato" }}></View>
+        <View style={{ flex: 1, backgroundColor: "teal" }}></View>
+        <View style={{ flex: 1, backgroundColor: "orange" }}></View>
+      </View>
+    );
+  }
 
-2. Start the app
-
-   ```bash
-   npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
-
-```bash
-npm run reset-project
-```
-
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
-
-## Learn more
-
-To learn more about developing your project with Expo, look at the following resources:
-
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
-
-## Join the community
-
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+  ```
+  - 웹과 다르게 부모를 넘어가면 scroll을 할 수 있지만, RN에서는 그렇지 않다.
+    이 때 `ScrollView`를 사용하면 된다. 이 때 document를 잘 봐야 하며 style을 적용하기 위해선 `contentContainerStyle`을 사용하면 된다. 이를 다 외울 수 없으니 문제가 생길 때 docs를 참고하자.
+    
